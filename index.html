@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>RemitAgent</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f8fafc; }
+    .wrap { max-width: 500px; margin: 0 auto; padding: 2rem 1rem; }
+    .header { margin-bottom: 2rem; }
+    .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .logo-icon { width: 36px; height: 36px; background: #185FA5; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+    .logo-icon i { font-size: 18px; color: #E6F1FB; }
+    .logo-text { font-size: 20px; font-weight: 600; color: #1a1a1a; }
+    .logo-sub { font-size: 13px; color: #666; margin-left: 46px; }
+
+    .wallet-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 1.5rem; }
+    .wallet-status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #333; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #E24B4A; flex-shrink: 0; display: inline-block; }
+    .dot.connected { background: #22c55e; }
+    .wallet-address { font-weight: 600; color: #1a1a1a; }
+    .connect-btn { font-size: 12px; font-weight: 500; padding: 6px 14px; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; color: #1a1a1a; cursor: pointer; }
+    .connect-btn:hover { background: #f1f5f9; }
+    .disconnect-btn { font-size: 12px; font-weight: 500; padding: 6px 14px; border: 1px solid #fca5a5; border-radius: 6px; background: #fff5f5; color: #dc2626; cursor: pointer; display: none; }
+    .disconnect-btn:hover { background: #fee2e2; }
+
+
+
+    .ai-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+    .ai-label { font-size: 11px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .ai-label i { font-size: 14px; color: #185FA5; }
+    .ai-input-row { display: flex; gap: 8px; }
+    .ai-input { flex: 1; padding: 10px 12px; font-size: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; color: #1a1a1a; outline: none; font-family: Arial, sans-serif; }
+    .ai-input:focus { border-color: #378ADD; box-shadow: 0 0 0 3px rgba(55,138,221,0.12); }
+    .ai-btn { padding: 10px 16px; background: #185FA5; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; font-family: Arial, sans-serif; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+    .ai-btn:hover { background: #0C447C; }
+    .ai-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .ai-result { margin-top: 10px; padding: 10px 12px; background: #f0f9ff; border-radius: 8px; border: 1px solid #bae6fd; font-size: 13px; color: #185FA5; display: none; }
+    .ai-examples { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .ai-example { font-size: 11px; padding: 4px 10px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 20px; cursor: pointer; color: #555; }
+    .ai-example:hover { background: #e6f1fb; border-color: #378ADD; color: #185FA5; }
+
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+    .rate-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 1.25rem; }
+    .rate-cell { background: #f8fafc; border-radius: 8px; padding: 10px 12px; }
+    .rate-label { font-size: 11px; color: #999; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .rate-value { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+    .rate-value.up { color: #3B6D11; }
+    .rate-value.loading { color: #999; font-size: 12px; font-weight: 400; }
+
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-size: 11px; font-weight: 600; color: #666; margin-bottom: 6px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .field input { width: 100%; padding: 10px 12px; font-size: 15px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; color: #1a1a1a; outline: none; font-family: Arial, sans-serif; }
+    .field input:focus { border-color: #378ADD; box-shadow: 0 0 0 3px rgba(55,138,221,0.12); }
+
+    .country-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1rem; }
+    .country-btn { padding: 10px 4px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; cursor: pointer; text-align: center; font-family: Arial, sans-serif; transition: all 0.15s; }
+    .country-btn:hover { border-color: #378ADD; background: #f0f9ff; }
+    .country-btn.active { border-color: #185FA5; background: #e6f1fb; }
+    .country-img { width: 28px; height: 20px; border-radius: 3px; display: block; margin: 0 auto 4px; object-fit: cover; }
+    .country-name { font-size: 10px; color: #666; display: block; }
+    .country-btn.active .country-name { color: #185FA5; font-weight: 600; }
+
+    .amount-wrap { position: relative; }
+    .amount-wrap input { padding-right: 65px; }
+    .amount-tag { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 600; color: #999; background: #fff; padding: 2px 8px; border-radius: 4px; border: 1px solid #e2e8f0; }
+
+    .preview { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #f0f9ff; border-radius: 8px; margin-bottom: 1rem; border: 1px solid #bae6fd; }
+    .preview-label { font-size: 12px; color: #555; }
+    .preview-value { font-size: 16px; font-weight: 700; color: #185FA5; }
+
+    .send-btn { width: 100%; padding: 14px; background: #185FA5; color: #fff; font-size: 15px; font-weight: 600; border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: Arial, sans-serif; }
+    .send-btn:hover { background: #0C447C; }
+    .send-btn:active { transform: scale(0.99); }
+
+    .result-card { background: #f0fdf4; border: 1px solid #86efac; border-radius: 12px; padding: 1.25rem; margin-top: 1rem; display: none; }
+    .result-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #3B6D11; margin-bottom: 14px; }
+    .result-title i { font-size: 20px; }
+    .result-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+    .result-row:last-of-type { border-bottom: none; }
+    .result-row span:first-child { color: #666; }
+    .result-row span:last-child { font-weight: 600; color: #1a1a1a; }
+    .explorer-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; color: #185FA5; text-decoration: none; padding: 6px 12px; border: 1px solid #bae6fd; border-radius: 6px; background: #fff; }
+    .explorer-link:hover { background: #e6f1fb; }
+    .rate-updated { font-size: 11px; color: #aaa; text-align: right; margin-bottom: 10px; }
+    .divider { height: 1px; background: #f1f5f9; margin: 1rem 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon"><i class="ti ti-send"></i></div>
+        <span class="logo-text">RemitAgent</span>
+      </div>
+      <div class="logo-sub">Send USDC across Asia — fast & cheap on Arc</div>
+    </div>
+
+    <div class="wallet-bar">
+      <div class="wallet-status">
+        <div class="dot" id="dot"></div>
+        <span id="wallet-text">Not connected</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="connect-btn" id="connect-btn" onclick="connectWallet()">Connect wallet</button>
+        <button class="disconnect-btn" id="disconnect-btn" onclick="disconnectWallet()">Disconnect</button>
+      </div>
+    </div>
+
+
+
+    <!-- AI Box -->
+    <div class="ai-box">
+      <div class="ai-label">
+        <i class="ti ti-sparkles"></i>
+        AI assistant — describe your transfer
+      </div>
+      <div class="ai-input-row">
+        <input class="ai-input" id="ai-input" type="text" placeholder='e.g. "Send 100 USDC to my family in Bangladesh"' />
+        <button class="ai-btn" id="ai-btn" onclick="processAI()">
+          <i class="ti ti-wand"></i>
+          Fill
+        </button>
+      </div>
+      <div class="ai-examples">
+        <span class="ai-example" onclick="fillExample(this)">Send 50 USDC to India</span>
+        <span class="ai-example" onclick="fillExample(this)">Transfer 200 to Pakistan</span>
+        <span class="ai-example" onclick="fillExample(this)">Send 75 USDC to Philippines</span>
+        <span class="ai-example" onclick="fillExample(this)">100 dollars to Vietnam</span>
+      </div>
+      <div class="ai-result" id="ai-result"></div>
+    </div>
+
+    <div class="card">
+      <div class="rate-updated" id="rate-updated">Fetching live rates...</div>
+      <div class="rate-row">
+        <div class="rate-cell">
+          <div class="rate-label">You send</div>
+          <div class="rate-value">1 USDC</div>
+        </div>
+        <div class="rate-cell">
+          <div class="rate-label">They receive</div>
+          <div class="rate-value up loading" id="live-rate">Loading...</div>
+        </div>
+        <div class="rate-cell">
+          <div class="rate-label">Network</div>
+          <div class="rate-value">Arc Testnet</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Destination country</label>
+        <div class="country-grid" id="country-grid"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label>Amount (USDC)</label>
+        <div class="amount-wrap">
+          <input type="number" id="amount" placeholder="0.00" oninput="updatePreview()" min="0" />
+          <span class="amount-tag">USDC</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Recipient wallet address</label>
+        <input type="text" id="recipient" placeholder="0x..." />
+      </div>
+
+      <div class="preview">
+        <span class="preview-label">Recipient receives</span>
+        <span class="preview-value" id="preview-local">—</span>
+      </div>
+
+      <button class="send-btn" onclick="sendMoney()">
+        <i class="ti ti-send"></i>
+        Send remittance
+      </button>
+    </div>
+
+    <div class="result-card" id="result">
+      <div class="result-title">
+        <i class="ti ti-circle-check"></i>
+        Transaction sent successfully!
+      </div>
+      <div class="result-row"><span>Amount sent</span><span id="r-amount"></span></div>
+      <div class="result-row"><span>Recipient</span><span id="r-recipient"></span></div>
+      <div class="result-row"><span>Destination</span><span id="r-country"></span></div>
+      <div class="result-row"><span>Local amount</span><span id="r-local"></span></div>
+      <div class="result-row"><span>Rate used</span><span id="r-rate"></span></div>
+      <div class="result-row"><span>Network fee</span><span>~0.01 USDC</span></div>
+      <div class="result-row"><span>TX hash</span><span id="r-hash" style="font-size:11px;font-family:monospace;word-break:break-all"></span></div>
+      <a class="explorer-link" id="r-link" href="#" target="_blank">
+        <i class="ti ti-external-link"></i>
+        View on Arc explorer
+      </a>
+    </div>
+
+  </div>
+
+  <script>
+    const COUNTRIES = [
+      { code: 'bd', name: 'Bangladesh',  currency: 'BDT', symbol: '৳',  geckoId: 'bdt', img: 'https://flagcdn.com/w40/bd.png' },
+      { code: 'in', name: 'India',       currency: 'INR', symbol: '₹',  geckoId: 'inr', img: 'https://flagcdn.com/w40/in.png' },
+      { code: 'pk', name: 'Pakistan',    currency: 'PKR', symbol: '₨',  geckoId: 'pkr', img: 'https://flagcdn.com/w40/pk.png' },
+      { code: 'np', name: 'Nepal',       currency: 'NPR', symbol: 'Rs', geckoId: 'npr', img: 'https://flagcdn.com/w40/np.png' },
+      { code: 'lk', name: 'Sri Lanka',   currency: 'LKR', symbol: 'Rs', geckoId: 'lkr', img: 'https://flagcdn.com/w40/lk.png' },
+      { code: 'ph', name: 'Philippines', currency: 'PHP', symbol: '₱',  geckoId: 'php', img: 'https://flagcdn.com/w40/ph.png' },
+      { code: 'id', name: 'Indonesia',   currency: 'IDR', symbol: 'Rp', geckoId: 'idr', img: 'https://flagcdn.com/w40/id.png' },
+      { code: 'vn', name: 'Vietnam',     currency: 'VND', symbol: '₫',  geckoId: 'vnd', img: 'https://flagcdn.com/w40/vn.png' },
+    ];
+
+    let rates = {};
+    let selectedCountry = COUNTRIES[0];
+    let connectedAddress = null;
+    let groqApiKey = localStorage.getItem('groq_api_key') || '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';
+
+
+
+    // Build country grid
+    const grid = document.getElementById('country-grid');
+    COUNTRIES.forEach((c, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'country-btn' + (i === 0 ? ' active' : '');
+      btn.id = 'btn-' + c.code;
+      btn.innerHTML = `<img class="country-img" src="${c.img}" alt="${c.name}" /><span class="country-name">${c.name}</span>`;
+      btn.onclick = () => selectCountry(c);
+      grid.appendChild(btn);
+    });
+
+    function fillExample(el) {
+      document.getElementById('ai-input').value = el.textContent;
+      processAI();
+    }
+
+    function showAIResult(message, isError = false) {
+      const el = document.getElementById('ai-result');
+      el.style.display = 'block';
+      el.innerHTML = message;
+      el.style.background = isError ? '#fff5f5' : '#f0f9ff';
+      el.style.borderColor = isError ? '#fca5a5' : '#bae6fd';
+      el.style.color = isError ? '#dc2626' : '#185FA5';
+    }
+
+    // Local regex fallback — works with no API key
+    function parseLocally(input) {
+      const text = input.toLowerCase();
+      const amountMatch = text.match(/(\d+(\.\d+)?)/);
+      const amount = amountMatch ? parseFloat(amountMatch[1]) : null;
+      const country = COUNTRIES.find(c => text.includes(c.name.toLowerCase()));
+      return { amount, country: country ? country.name : null };
+    }
+
+    async function processAI() {
+      const input = document.getElementById('ai-input').value.trim();
+      if (!input) { alert('Please type something first.'); return; }
+
+      // No key → use local parser
+      if (!groqApiKey) {
+        const local = parseLocally(input);
+        applyParsed(local, true);
+        return;
+      }
+
+      const btn = document.getElementById('ai-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="ti ti-loader"></i> Thinking...';
+
+      const countryNames = COUNTRIES.map(c => c.name).join(', ');
+
+      try {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + groqApiKey
+          },
+          body: JSON.stringify({
+            model: 'llama3-8b-8192',
+            max_tokens: 100,
+            temperature: 0,
+            messages: [
+              {
+                role: 'system',
+                content: `You are a remittance assistant. Extract transfer details from the user message.
+Available countries: ${countryNames}.
+Respond ONLY with a raw JSON object — no markdown, no backticks, no extra text:
+{"amount": 100, "country": "Bangladesh"}
+If amount is not mentioned use null. If country is not in the list use null.`
+              },
+              {
+                role: 'user',
+                content: input
+              }
+            ]
+          })
+        });
+
+        // Check HTTP status first
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          const msg = errData?.error?.message || 'HTTP ' + res.status;
+          throw new Error(msg);
+        }
+
+        const data = await res.json();
+
+        // Safely extract the text
+        const rawText = data?.choices?.[0]?.message?.content?.trim();
+        if (!rawText) throw new Error('Empty response from Groq');
+
+        // Strip accidental markdown fences
+        const clean = rawText.replace(/```json|```/gi, '').trim();
+        const parsed = JSON.parse(clean);
+        applyParsed(parsed, false);
+
+      } catch (err) {
+        console.warn('Groq failed:', err.message);
+        // Fallback to local parser silently
+        const local = parseLocally(input);
+        if (local.amount || local.country) {
+          applyParsed(local, true);
+        } else {
+          showAIResult('⚠️ Could not understand. Try: "Send 100 USDC to Bangladesh"', true);
+        }
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<i class="ti ti-wand"></i> Fill';
+    }
+
+    function applyParsed(parsed, usedFallback) {
+      const filled = [];
+
+      if (parsed.amount && parsed.amount > 0) {
+        document.getElementById('amount').value = parsed.amount;
+        updatePreview();
+        filled.push('Amount: ' + parsed.amount + ' USDC');
+      }
+
+      if (parsed.country) {
+        const match = COUNTRIES.find(c =>
+          c.name.toLowerCase() === parsed.country.toLowerCase()
+        );
+        if (match) {
+          selectCountry(match);
+          filled.push('Country: ' + match.name);
+        }
+      }
+
+      if (filled.length > 0) {
+        const note = usedFallback ? ' <span style="opacity:0.6">(local parser)</span>' : '';
+        showAIResult('✅ Auto-filled — ' + filled.join(', ') + note + '. Add recipient address and send!');
+      } else {
+        showAIResult('⚠️ Could not extract details. Try: "Send 100 USDC to Bangladesh"', true);
+      }
+    }
+
+    function selectCountry(country) {
+      selectedCountry = country;
+      document.querySelectorAll('.country-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('btn-' + country.code).classList.add('active');
+      updateRateDisplay();
+      updatePreview();
+    }
+
+    function updateRateDisplay() {
+      const rate = rates[selectedCountry.geckoId];
+      const el = document.getElementById('live-rate');
+      if (rate) {
+        el.textContent = selectedCountry.symbol + rate.toLocaleString('en-US', { maximumFractionDigits: 2 });
+        el.classList.remove('loading');
+      } else {
+        el.textContent = 'Loading...';
+        el.classList.add('loading');
+      }
+    }
+
+    function updatePreview() {
+      const amt = parseFloat(document.getElementById('amount').value) || 0;
+      const rate = rates[selectedCountry.geckoId] || 0;
+      if (amt > 0 && rate > 0) {
+        const local = (amt * rate).toLocaleString('en-US', { maximumFractionDigits: 0 });
+        document.getElementById('preview-local').textContent =
+          selectedCountry.symbol + local + ' ' + selectedCountry.currency;
+      } else {
+        document.getElementById('preview-local').textContent = '—';
+      }
+    }
+
+    async function fetchLiveRates() {
+      try {
+        const currencies = COUNTRIES.map(c => c.geckoId).join(',');
+        const res = await fetch(
+          `https://api.coingecko.com/api/v3/simple/price?ids=usd-coin&vs_currencies=${currencies}`
+        );
+        const data = await res.json();
+        COUNTRIES.forEach(c => {
+          if (data['usd-coin']?.[c.geckoId]) {
+            rates[c.geckoId] = data['usd-coin'][c.geckoId];
+          }
+        });
+        updateRateDisplay();
+        updatePreview();
+        document.getElementById('rate-updated').textContent =
+          'Rates updated at ' + new Date().toLocaleTimeString();
+      } catch (err) {
+        rates = { bdt: 110, inr: 83, pkr: 278, npr: 133, lkr: 320, php: 56, idr: 15800, vnd: 25000 };
+        updateRateDisplay();
+        updatePreview();
+        document.getElementById('rate-updated').textContent = 'Using estimated rates';
+      }
+    }
+
+    async function connectWallet() {
+      if (typeof window.ethereum === 'undefined') {
+        alert('MetaMask not found. Please install it.');
+        return;
+      }
+      try {
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        connectedAddress = accounts[0];
+        showConnected();
+        try {
+          await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x4CE752' }] });
+        } catch(e) {
+          try {
+            await window.ethereum.request({
+              method: 'wallet_addEthereumChain',
+              params: [{ chainId: '0x4CE752', chainName: 'Arc Testnet', rpcUrls: ['https://rpc.testnet.arc.network'], nativeCurrency: { name: 'USDC', symbol: 'USDC', decimals: 18 }, blockExplorerUrls: ['https://testnet.arcscan.app'] }]
+            });
+          } catch(e2) { console.log('Chain already added'); }
+        }
+      } catch(err) {
+        alert('Connection failed: ' + err.message);
+      }
+    }
+
+    function showConnected() {
+      document.getElementById('dot').classList.add('connected');
+      document.getElementById('wallet-text').innerHTML =
+        '<span class="wallet-address">' + connectedAddress.slice(0,6) + '...' + connectedAddress.slice(-4) + '</span>&nbsp;— Arc Testnet';
+      document.getElementById('connect-btn').style.display = 'none';
+      document.getElementById('disconnect-btn').style.display = 'inline-block';
+    }
+
+    function disconnectWallet() {
+      connectedAddress = null;
+      document.getElementById('dot').classList.remove('connected');
+      document.getElementById('wallet-text').textContent = 'Not connected';
+      document.getElementById('connect-btn').style.display = 'inline-block';
+      document.getElementById('disconnect-btn').style.display = 'none';
+      document.getElementById('result').style.display = 'none';
+    }
+
+    async function sendMoney() {
+      const amount = document.getElementById('amount').value;
+      const recipient = document.getElementById('recipient').value.trim();
+      if (!connectedAddress) { alert('Please connect your wallet first.'); return; }
+      if (!amount || parseFloat(amount) <= 0) { alert('Please enter a valid amount.'); return; }
+      if (!recipient || !recipient.startsWith('0x') || recipient.length !== 42) {
+        alert('Please enter a valid 42-character wallet address (0x...).');
+        return;
+      }
+      try {
+        const amountWei = '0x' + (BigInt(Math.floor(parseFloat(amount) * 1e18))).toString(16);
+        const txHash = await window.ethereum.request({
+          method: 'eth_sendTransaction',
+          params: [{ from: connectedAddress, to: recipient, value: amountWei, chainId: '0x4CE752' }]
+        });
+        const rate = rates[selectedCountry.geckoId] || 0;
+        const localAmt = (parseFloat(amount) * rate).toLocaleString('en-US', { maximumFractionDigits: 0 });
+        document.getElementById('r-amount').textContent = amount + ' USDC';
+        document.getElementById('r-recipient').textContent = recipient.slice(0,6) + '...' + recipient.slice(-4);
+        document.getElementById('r-country').textContent = selectedCountry.name;
+        document.getElementById('r-local').textContent = selectedCountry.symbol + localAmt + ' ' + selectedCountry.currency;
+        document.getElementById('r-rate').textContent = '1 USDC = ' + selectedCountry.symbol + rate.toLocaleString();
+        document.getElementById('r-hash').textContent = txHash;
+        document.getElementById('r-link').href = 'https://testnet.arcscan.app/tx/' + txHash;
+        document.getElementById('result').style.display = 'block';
+        document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+      } catch(err) {
+        alert('Transaction failed: ' + err.message);
+      }
+    }
+
+    fetchLiveRates();
+    setInterval(fetchLiveRates, 60000);
+  </script>
+</body>
+</html>
